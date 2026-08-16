@@ -1,0 +1,53 @@
+{
+  "app_name": "Outfit AI",
+  "theme": "Organic & Earthy / Warm Editorial Neutral",
+  "typography": {
+    "headings": "Playfair Display, serif",
+    "body": "Plus Jakarta Sans, sans-serif",
+    "mono": "JetBrains Mono, monospace"
+  },
+  "colors": {
+    "background": "#FDFBF7",
+    "card_bg": "#FFFFFF",
+    "primary": "#8C6D53",
+    "primary_hover": "#745842",
+    "accent": "#D4A373",
+    "text_main": "#2C2825",
+    "text_muted": "#7A736D",
+    "border": "#EBE4DA",
+    "success": "#606C38",
+    "error": "#BC6C25"
+  },
+  "visual_enhancers": {
+    "glassmorphism": "backdrop-blur-xl bg-[#FDFBF7]/80 border border-[#EBE4DA]",
+    "shadows": "shadow-[0_10px_30px_rgba(140,109,83,0.06)]",
+    "border_radius": "rounded-2xl"
+  },
+  "grids": {
+    "wardrobe_grid": "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6",
+    "bento_layout": "grid grid-cols-1 md:grid-cols-12 gap-6"
+  },
+  "image_urls": [
+    {
+      "category": "wardrobe_rack",
+      "url": "https://images.unsplash.com/photo-1558769132-cb1aea458c5e",
+      "description": "Editorial clothing rack with neutral tones"
+    },
+    {
+      "category": "outfit_flatlay",
+      "url": "https://images.unsplash.com/photo-1467043237213-65f2da53396f",
+      "description": "Neutral stylish outfit flatlay with boots and jeans"
+    },
+    {
+      "category": "knitwear",
+      "url": "https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3",
+      "description": "Jackets and hats on minimalist rack"
+    },
+    {
+      "category": "cardigan",
+      "url": "https://images.unsplash.com/photo-1516762689617-e1cffcef479d",
+      "description": "Cardigan, jeans and heeled shoes editorial"
+    }
+  ],
+  "instructions_to_main_agent": "Ensure every interactive and key informational element includes data-testid attributes (e.g. data-testid='wardrobe-item-card', data-testid='generate-outfit-btn'). Use Tailwind CSS with warm neutral palette, Playfair Display headers, and smooth transitions. All data must persist via Supabase backend with anonymous device session support and Gemini vision cataloging simulation/integration."
+}
