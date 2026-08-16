@@ -27,6 +27,8 @@ Outfit AI is a mobile wardrobe-planning app that catalogs a user's own clothing 
 - Built FastAPI `/api/catalog` Gemini gateway boundary with JSON validation, image size guard, and safe unconfigured response.
 - Built profile stats and clear wardrobe controls.
 - Added setup messaging when Supabase credentials are not yet present.
+- Added Real/Mock data mode toggle in Profile; Real is the default, while **MOCKED** mode provides six embedded base64 sample pieces and a sample add flow for credential-free testing.
+- Made the edit sheet scrollable on small screens and added stable test IDs for mock/edit controls.
 
 ## Prioritized backlog
 - P0: Add Supabase project URL/key, enable anonymous auth, create `wardrobe_items` table and private `wardrobe` bucket policies.
