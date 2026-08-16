@@ -1,45 +1,58 @@
-# Outfit AI Product Requirements
+# Outfit AI — PRD
 
-## Problem statement
-Outfit AI is a mobile wardrobe-planning app that catalogs a user's own clothing photos with Gemini and later creates outfit plans only from saved wardrobe items.
+## Original problem statement
+Wardrobe-planning mobile app. Users photograph/upload clothing; AI catalogs each item
+(category, color, pattern, fabric, description). Users get AI outfit combinations from
+ONLY items they own — on-demand ("Quick combo") or per occasion ("Plan a day": Uni, Work,
+Date, Gym, Formal event, Casual hangout + optional weather). Screens: Onboarding, My
+Wardrobe, Get an Outfit, My Combos calendar, Profile. Data MUST persist across sessions &
+reinstalls; photos reliably retrievable. Warm editorial neutral palette + bold accent.
+Don't paywall before 5 items + 1 combo. Don't let AI invent items.
 
-## Architecture
-- Expo SDK 54 React Native mobile client with Expo Router.
-- FastAPI backend on port 8001 for the server-side Gemini catalog boundary.
-- Supabase Auth (anonymous sessions), Postgres metadata, and private Storage for durable wardrobe photos.
-- AsyncStorage stores the onboarding completion state and anonymous Supabase session when configured.
+## Architecture (chosen with user)
+- **Frontend:** Expo SDK 54, expo-router, single main screen (`app/index.tsx`) with a
+  state-driven 3-tab bottom nav. expo-image, expo-linear-gradient, expo-image-picker,
+  react-native-keyboard-controller. Local KV via `@/src/utils/storage`.
+- **Backend:** FastAPI (`/app/backend/server.py`), all routes `/api`-prefixed.
+- **DB:** MongoDB (built-in, no keys) — collections `wardrobe`, `combos`. uuid string ids,
+  `_id` never returned.
+- **Storage:** Emergent Managed Object Storage via swappable wrapper `backend/storage.py`
+  (path `outfit-ai/uploads/{device_id}/{uuid}.ext`). Served back through `/api/files/{path}`.
+- **AI:** Gemini `gemini-2.5-flash` (vision + text) via Emergent universal key
+  (`EMERGENT_LLM_KEY`) using `emergentintegrations`.
+- **Sessions:** No auth. Auto-generated `device_id` (local storage) scopes all data.
 
-## Personas
-- Style-conscious people who want faster daily outfit decisions.
-- Students and professionals building a visual lookbook from an existing wardrobe.
+## User personas
+- Everyday person who owns clothes but struggles to combine them; wants quick, considered
+  outfit ideas built only from their real wardrobe.
 
 ## Core requirements (static)
-- Onboarding with welcome, name, style preferences, and on-demand permission requests.
-- Wardrobe grid with photo capture/library import and editable AI metadata.
-- Persistent wardrobe data and photos across app restarts.
-- Outfit generation restricted to uploaded wardrobe items.
-- Saved combos/calendar and profile stats/reset.
+- Persistent wardrobe + combos across sessions/reinstalls; photos retrievable.
+- AI catalog on upload (editable by user afterward).
+- Outfit generation uses ONLY owned items; one-line reason; regenerate + save.
+- Warm editorial neutral palette (#FDFBF7 bg, #8C6D53 primary, #D4A373 accent).
 
-## Implemented — 2026-08-16
-- Built editorial warm-neutral onboarding with name and style preference selection.
-- Built wardrobe lookbook empty state, persistent Supabase data helpers, signed photo URL loading, upload rollback, and edit/reset helpers.
-- Built add-photo sheet with camera/library options and permission requests only after selection.
-- Built FastAPI `/api/catalog` Gemini gateway boundary with JSON validation, image size guard, and safe unconfigured response.
-- Built profile stats and clear wardrobe controls.
-- Added setup messaging when Supabase credentials are not yet present.
-- Added Real/Mock data mode toggle in Profile; Real is the default, while **MOCKED** mode provides six embedded base64 sample pieces and a sample add flow for credential-free testing.
-- Made the edit sheet scrollable on small screens and added stable test IDs for mock/edit controls.
+## Implemented (2026-08-16)
+- Onboarding: welcome → name + style chips → camera/photo permission (contextual, non-blocking).
+- My Wardrobe: lookbook grid, FAB add (camera/library), pull-to-refresh, empty state.
+- Add flow: pick photo → base64 → `POST /api/wardrobe` → object storage + Gemini catalog → saved.
+- Edit sheet: title/category/color editable + remove piece (KeyboardAwareScrollView).
+- Get an Outfit: Quick combo + Plan a day (occasion chips + weather); shared `OutfitCard`
+  (photos laid out + reason + Regenerate + Save). Gated until >=2 items.
+- Save combo -> `POST /api/combos` (persisted; hydrated list available via `GET /api/combos`).
+- Profile: editable style notes, wardrobe stats by category, clear-all (confirm dialog).
+- Toasts instead of Alerts; permission "Open Settings" fallback.
+- Backend tests: 13/13 pass (`/app/backend/tests/test_outfit_ai_api.py`).
 
-## Prioritized backlog
-- P0: Add Supabase project URL/key, enable anonymous auth, create `wardrobe_items` table and private `wardrobe` bucket policies.
-- P0: Add server-side Gemini gateway URL/key configuration and verify successful cataloging.
-- P1: Implement Quick combo and Plan a day outfit generation from saved items.
-- P1: Implement saved combos, weekday assignment, and calendar view.
-- P1: Add full metadata editor for pattern/fabric/description.
-- P2: Add account linking for cross-device recovery and richer wardrobe filters.
+## Backlog / remaining
+- **P0 — My Combos calendar tab:** list/calendar of saved combos, assign a combo to a weekday
+  (Mon–Sun), tap a day to see its planned outfit. (Backend `combos` already supports a `day` field.)
+- **P1 — First-outfit milestone:** celebratory reveal after 5 items catalogued + 1 combo generated.
+- **P1 — Wardrobe filters:** filter lookbook grid by category chip row.
+- **P2 — Regenerate variety controls:** "more casual / dressier" nudge on OutfitCard.
+- **P2 — Multi-item outfit layout polish:** richer flat-lay arrangement in OutfitCard.
 
-## Next task list
-1. Configure Supabase credentials and SQL policies.
-2. Configure Gemini gateway environment variables on the backend.
-3. Test upload → catalog → edit → restart persistence.
-4. Build outfit planning and saved combo screens.
+## Next tasks
+1. Build My Combos calendar tab (assign combos to weekdays).
+2. Add first-outfit celebratory milestone.
+3. Wardrobe category filter chips.
